@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--CSP-->
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Krux web flasher</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the installer</a>
+
+<header class="top">
+  <div class="wrap">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 4.2 10" fill="currentColor" shape-rendering="crispEdges">
+        <rect x="1" y="0" width="1" height="10"/>
+        <rect x="0" y="2" width="3" height="1"/>
+        <rect x="2.75" y="4" width="1" height="1"/>
+        <rect x="2.35" y="5" width="1" height="1"/>
+        <rect x="2" y="6" width="1" height="1"/>
+        <rect x="2.35" y="7" width="1" height="1"/>
+        <rect x="2.75" y="8" width="1" height="1"/>
+        <rect x="3.15" y="9" width="1" height="1"/>
+      </svg>
+    </div>
+    <div class="brand">Krux web flasher<small>Install Krux from the browser</small></div>
+  </div>
+</header>
+
+<ol class="steps" id="steps" aria-label="Steps"></ol>
+
+<main id="main" tabindex="-1">
+  <div class="wrap"><div class="card" id="view"></div></div>
+</main>
+
+<div id="live" class="sr-only" role="status" aria-live="polite"></div>
+
+<noscript><div class="wrap"><p>This page needs JavaScript to talk to the board.</p></div></noscript>
+
+<!--FIRMWARE-->
+<script src="boards.js"></script>
+<script src="releases.js"></script>
+<script src="isp-stub.js"></script>
+<script src="k210-isp.js"></script>
+<script src="kfpkg.js"></script>
+<script src="release.js"></script>
+<script src="job.js"></script>
+<!--IMAGES-->
+<!--DEMO-->
+<script src="app.js"></script>
+</body>
+</html>

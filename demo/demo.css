@@ -1,0 +1,9 @@
+
+/* ---- demo build only ---- */
+.demo-bar {
+  background: var(--warn-soft); color: var(--ink); border-bottom: 1px solid var(--line);
+  padding: .5rem 1rem; font-size: .88rem;
+  display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; justify-content: center;
+}
+.demo-bar strong { color: var(--warn); }
+.demo-bar select { font: inherit; padding: .2rem .4rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); max-width: 100%; }
