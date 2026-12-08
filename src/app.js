@@ -202,8 +202,8 @@
         h("ol", { class: "plain small" },
           h("li", { text: "In Sparrow open Tools, then Verify Download." }),
           h("li", { text: "Drop the .asc file that came with this page onto that window." }),
-          h("li", { text: "In the Public Key row, choose kkdao's key. Its fingerprint must be C717 DA28 6B27 6AB0 32F4 F7CE 4626 E51F D67F E090, the same as on kkdao's X profile." }),
-          h("li", { text: "Go on only if Signed By shows kkdao and Sparrow says Ready to install." })),
+          h("li", { text: "In the Public Key row, choose kkdao's key." }),
+          h("li", { text: "Hold the pointer over Signed By. Go on only if its fingerprint matches the one on kkdao's X profile and Sparrow says Ready to install." })),
         h("label", { class: "confirm" }, box,
           h("span", { text: "I checked this file in Sparrow and it said Ready to install." })));
     }

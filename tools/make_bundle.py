@@ -19,7 +19,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import pathlib
-import shutil
 import subprocess
 import sys
 
@@ -40,10 +39,16 @@ def main() -> int:
     name = built[0].stem + ("-TEST" if args.test else "") + ".html"
     args.out.mkdir(parents=True, exist_ok=True)
     target = args.out / name
-    old_sig = args.out / (name + ".asc")
-    if old_sig.exists():
-        old_sig.unlink()  # it signed the previous build, not this one
-    shutil.copyfile(built[0], target)
+    sig = args.out / (name + ".asc")
+    new = built[0].read_bytes()
+    if target.exists() and target.read_bytes() == new:
+        print("unchanged; any signature beside it still fits")
+    else:
+        staged = args.out / (name + ".new")
+        staged.write_bytes(new)
+        if sig.exists():
+            sig.unlink()  # it signed the previous build, not this one
+        staged.replace(target)
     digest = hashlib.sha256(target.read_bytes()).hexdigest()
     print(f"{digest}  {name}")
     return 0

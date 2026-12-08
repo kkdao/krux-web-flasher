@@ -34,16 +34,22 @@ beside the page and must match a SHA-256 built into the page. This is
 as trustworthy as the website it is loaded from, like every web flasher.
 
 **The offline copy.** One HTML file with the page and the firmware for
-all boards inside it. Download it with the `.asc` file beside it, drop
-the `.asc` file on Sparrow's Tools, Verify Download, then open the HTML
-file. The page keeps its Connect button locked until a box saying that
-check was done is ticked.
+all boards inside it, signed with kkdao's GPG key. Check it before you
+open it:
 
-The offline copy is signed with kkdao's GPG key, fingerprint
-`C717 DA28 6B27 6AB0 32F4 F7CE 4626 E51F D67F E090`. The same
-fingerprint is on kkdao's X profile, so a changed copy of this page
-cannot change both. It talks to no website, and nothing has to be trusted
-beyond the signature that was just checked.
+1. Download the HTML file and the `.asc` file beside it.
+2. In Sparrow open Tools, then Verify Download, and drop the `.asc` file
+   on that window.
+3. In the Public Key row choose kkdao's key.
+4. Hold the pointer over the Signed By line. The fingerprint it shows
+   must be `C717 DA28 6B27 6AB0 32F4 F7CE 4626 E51F D67F E090`, the
+   same as on kkdao's X profile.
+5. Open the HTML file only if that matches and Sparrow says Ready to
+   install.
+
+A changed copy could change this README or the page, but not kkdao's X
+profile. Once checked, the page talks to no website. Its Connect button
+stays locked until a box saying the check was done is ticked.
 
 A device that already runs Krux is better upgraded by SD card, which the
 page says on its first screen: the device checks the signature itself
