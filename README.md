@@ -1,109 +1,113 @@
+<div align="center">
+
 # Krux web flasher
 
-Install [Krux](https://github.com/selfcustody/krux) on a K210 board from
-a web page: plug the board in, press Connect, press Install. No terminal
-and no installer.
+**Install [Krux](https://github.com/selfcustody/krux) on your board from the browser.**
 
-This is an unofficial community tool by kkdao. Krux is made by
-selfcustody; this project is not theirs.
+Plug it in, press Connect, press Install. No terminal, no installer.
 
-## Status
+<table>
+<tr>
+<td align="center"><img src="docs/readme/connect.png" alt="The first screen: Install Krux on your board, with a Connect button" width="400"></td>
+<td align="center"><img src="docs/readme/boards.png" alt="Picking the board from pictures of all nine" width="400"></td>
+</tr>
+<tr>
+<td align="center">Plug in and press Connect</td>
+<td align="center">Pick your board</td>
+</tr>
+</table>
 
-Not released. Installed for real on four boards so far, from the offline
-file in Brave on macOS, v26.11.0: Maix Dock (2026-12-08, 1500000 baud,
-on a Mac that has WCH's CH34x driver installed) and Maix Cube
-(2026-12-09, through the second of its two ports), M5StickV and TZT CanMV
-(both 2026-12-09, 1500000 baud). Between them these cover all four USB
-chips and both reset styles the nine boards use.
-The page marks a board "not yet tested, should work the same" until someone
-has installed Krux on that board with it.
+**[Open the flasher](https://kkdao.github.io/krux-web-flasher/)** &nbsp;·&nbsp;
+[Offline copy](https://github.com/kkdao/krux-web-flasher/releases/latest) &nbsp;·&nbsp;
+[Krux docs](https://selfcustody.github.io/krux/)
 
-What gives confidence before that: for each of the nine boards the real
-`ktool.py` (the tool Krux releases ship) was run against a scripted
-serial port and everything it sent was recorded. The tests require this
-page's code to send the same bytes as those recordings, in the same
-order, with the same reset steps.
+</div>
 
-Browsers: it needs USB serial (Web Serial), which Chrome, Brave, Edge
-and Opera on a computer have. Safari, Firefox and phone browsers do not.
+> [!NOTE]
+> A community tool by kkdao. Krux itself is made by selfcustody.
 
-## Two ways to use it
+## How to use it
 
-**The website.** Open the page, connect, install. The firmware sits
-beside the page and must match a SHA-256 built into the page. This is
-as trustworthy as the website it is loaded from, like every web flasher.
+1. Open <https://kkdao.github.io/krux-web-flasher/> in **Chrome or Brave** on a
+   computer.
+2. Plug in the board, switch it on and press **Connect**.
+3. Pick your board and press **Install Krux**.
 
-**The offline copy.** One HTML file with the page and the firmware for
-all boards inside it, signed with kkdao's GPG key. Check it before you
-open it:
+When it is done the board restarts into Krux. Already running Krux? Upgrade
+with an [SD card](https://selfcustody.github.io/krux/getting-started/features/sd-card-update/)
+instead: the device checks the new firmware itself.
 
-1. Download the HTML file and the `.asc` file beside it.
-2. In Sparrow open Tools, then Verify Download, and drop the `.asc` file
-   on that window.
-3. In the Public Key row choose kkdao's key.
+## Check it first: the offline copy
+
+The [release](https://github.com/kkdao/krux-web-flasher/releases/latest) has
+the same page as one HTML file, with the firmware for every board inside it.
+It needs no internet. Check it in Sparrow before you open it:
+
+1. Download the `.html` file, its `.asc` file and `kkdao.asc`.
+2. In Sparrow open **Tools**, then **Verify Download**, and drop the page's
+   `.asc` file on that window.
+3. In the **Public Key** row choose `kkdao.asc`.
 4. Open kkdao's X profile yourself and hold the pointer over Sparrow's
-   Signed By line. The fingerprint there must match the one on the
-   profile, all 40 characters.
-5. Open the HTML file only if they match and Sparrow says Ready to
-   install.
+   **Signed By** line. The fingerprint there must match the one on the
+   profile.
+5. Open the HTML file only if they match and Sparrow says **Ready to install**.
 
-Compare with the X profile, not with a fingerprint written in this
-README or the page: a changed download could change those, but not
-kkdao's X profile. Once checked, the page talks to no website. Its Connect button
-stays locked until a box saying the check was done is ticked.
-
-A device that already runs Krux is better upgraded by SD card, which the
-page says on its first screen: the device checks the signature itself
-and never meets a computer.
+Compare with the X profile, not with a fingerprint you find in the download:
+a changed download could change those, but not the profile.
 
 ## Boards
 
-M5StickV, Maix Amigo, Maix Cube, Yahboom K210, Maix Dock, WonderMV,
-WonderK, TZT CanMV, Embed Fire: the nine boards a Krux release has
-firmware for.
+| Board | Tested on a real board |
+|---|---|
+| Maix Dock | ✅ |
+| Maix Cube | ✅ |
+| M5StickV | ✅ |
+| TZT CanMV | ✅ |
+| Maix Amigo | should work the same |
+| Yahboom K210 | should work the same |
+| WonderMV | should work the same |
+| WonderK | should work the same |
+| Embed Fire | should work the same |
 
-## What the page checks, and what it does not
+The four tested boards cover every USB chip and both reset styles the nine
+boards use.
 
-- The firmware it installs by itself is byte for byte a file from an
-  official Krux release. Its SHA-256 is built into the page by
-  `tools/add_release.py`, which first verifies the release's
-  `SHA256SUMS.sig` with the Krux release key (`keys/selfcustody.pem`,
-  the key Krux firmware itself trusts).
-- The page does not check a signature in the browser. A check made by a
-  page is only as good as the page, so the real check is the one made
-  outside it, in Sparrow, on the offline copy.
-- It installs nothing else. There is no way to give it a file of your
-  own: a beta or a self built firmware is installed with ktool, as the
-  Krux docs describe.
-- Nothing is written to the place where Krux keeps stored seed words
-  and settings (flash address 0xD00000 and up). No Krux package writes
-  there, and the writing code refuses any that would.
-- Pressing Install fixes the board and the firmware as one job, which
-  holds its own copy of the bytes. A retry, another port and the "what
-  was checked" panel all use that job.
-- "Pick another port" moves an install only to the same kind of USB
-  device it was set up on, or the kind the chosen board has.
-- A piece of firmware counts as written only when the board said yes and
-  no other answer can still be on its way. When the board is slow to
-  answer, the page asks it for a greeting first, so a late answer is
-  never counted for a later piece. Before each piece is sent, answers
-  already received are thrown away. One limit is shared with ktool: an
-  answer does not say which piece it is for, so a board that answered
-  one piece twice, the second time after the next piece went out, could
-  not be told apart from a board that answered both.
-- A board whose flash chip says it is smaller than the firmware is not
-  written.
-- Before writing, the page makes sure the board answers the way the
-  chosen board should. Boards that share a reset style answer alike, so
-  this catches a wrong port or the other kind of board, not every mix
-  up.
-- The website copy makes one request, for a file under its own folder,
-  and treats a redirect as an error. Its content security policy keeps
-  it to its own site and lets it run only the scripts built into it. The
-  offline copy may connect to nothing at all. `tests/build.test.js`
-  checks all of this on the built files.
+## What it installs
 
-## Run it
+- **Only the official Krux release.** Each board's firmware must match the
+  fingerprint built into the page, taken from the release only after its
+  signature from the Krux key checked out.
+- **Never your stored seed words or settings.** That part of the board is
+  never written.
+- **The same bytes as Krux's own install tool**, ktool.
+
+<details>
+<summary><b>More detail</b></summary>
+
+- The page sends exactly what `ktool.py` v0.1.1 sends. For each of the nine
+  boards, ktool was recorded against a pretend board, and the tests require
+  the same bytes in the same order.
+- `tools/add_release.py` downloads a Krux release, refuses it unless
+  `SHA256SUMS.sig` verifies with `keys/selfcustody.pem` (the key Krux
+  firmware itself trusts) and the hashes match, and only then writes each
+  board's fingerprint into `src/releases.js`.
+- The page does not check a signature in the browser. A check made by a page
+  is only as good as the page, so the real check is the one in Sparrow, on
+  the offline copy.
+- Stored seed words and settings live at flash address 0xD00000 and up. No
+  Krux package writes there, and the writing code refuses any that would.
+- Before writing, the page checks that the board answers the way the chosen
+  board should, and a flash chip smaller than the firmware is refused.
+- The website copy loads only files from its own folder. The offline copy
+  connects to nothing at all. `tests/build.test.js` checks both on the built
+  files.
+- Tested in Brave on macOS. Chrome, Windows and Linux use the same browser
+  code but have not been tried yet.
+
+</details>
+
+<details>
+<summary><b>For developers</b></summary>
 
 Build the pages:
 
@@ -111,62 +115,44 @@ Build the pages:
 python3 tools/build.py
 ```
 
-Serve the website copy on this computer:
+Serve them on this computer:
 
 ```bash
 python3 -m http.server 8818 --bind 127.0.0.1 --directory dist/site
 ```
 
-Then open <http://localhost:8818/> for the real page, or
-<http://localhost:8818/demo.html> for the same page with a pretend board
-that can be made to fail in each way a real one does.
+Then open <http://localhost:8818/>, or <http://localhost:8818/demo.html> for a
+pretend board that can be made to fail in each way a real one does.
 
-The offline copy is `dist/krux-web-flasher-<version>.html`.
-
-## Tests
+Run the tests (Node, Python 3 and `openssl`):
 
 ```bash
 node --test "tests/*.test.js"
 ```
 
-Needs Node (run here with Node 26), Python 3 and `openssl`. The tests
-of `tools/add_release.py` use the official release zip and are skipped
-unless `KRUX_RELEASE_DIR` points at a folder that holds it with its
-`SHA256SUMS` and `SHA256SUMS.sig`.
+The tests of `tools/add_release.py` are skipped unless `KRUX_RELEASE_DIR`
+points at a folder with the official release zip, `SHA256SUMS` and
+`SHA256SUMS.sig`.
 
-To record ktool again, download `ktool.py` v0.1.1 and run
-`python3 tests/record_ktool.py path/to/ktool.py`.
-
-## Add a Krux release
+Add a Krux release, then make the offline copy for signing:
 
 ```bash
 python3 tools/add_release.py --version v26.11.0
 ```
 
-It downloads the release zip, `SHA256SUMS` and `SHA256SUMS.sig`, refuses
-unless the signature and the hash both verify, and only then copies each
-board's `kboot.kfpkg` into `firmware/` and writes the hashes into
-`src/releases.js`.
-
-## Make the offline copy for signing
-
 ```bash
 python3 tools/make_bundle.py --out some-folder
 ```
 
-## Layout
+Layout: `src/` is the page (`k210-isp.js` the flashing protocol, `kfpkg.js`
+reads `kboot.kfpkg`, `release.js` the fingerprint check, `app.js` the
+screens), `tools/` builds and adds releases, `tests/` holds the tests, the
+pretend board and the ktool recordings, `firmware/` the official
+`kboot.kfpkg` files, unchanged.
 
-- `src/`: the page. `k210-isp.js` is the flashing protocol, `kfpkg.js`
-  reads `kboot.kfpkg`, `release.js` checks a file against the
-  fingerprints built into the page, `job.js` decides whether an install
-  may start, `app.js` is the screens.
-- `tools/`: build, add a release, lay out the offline copy.
-- `tests/`: the tests, the pretend board, and the ktool recordings.
-- `demo/`: the controls of the demo page.
-- `firmware/`: `kboot.kfpkg` files from official releases, unchanged.
+</details>
 
 ## Licence
 
-MIT, see `LICENSE`. The flashing protocol is ported from ktool, which is
-Apache 2.0, and the board pictures and firmware come from Krux; see
-`THIRD_PARTY.md`.
+MIT, see `LICENSE`. The flashing protocol is ported from ktool (Apache 2.0),
+and the board pictures and firmware come from Krux; see `THIRD_PARTY.md`.
