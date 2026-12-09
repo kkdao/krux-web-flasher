@@ -8,8 +8,8 @@ Plug it in, press Connect, press Install. No terminal, no installer.
 
 <table>
 <tr>
-<td align="center"><img src="docs/readme/connect.png" alt="The first screen: Install Krux on your board, with a Connect button" width="400"></td>
-<td align="center"><img src="docs/readme/boards.png" alt="Picking the board from pictures of all nine" width="400"></td>
+<td align="center" valign="top"><img src="docs/readme/connect.png" alt="The first screen: Install Krux on your board, with a Connect button" width="400"></td>
+<td align="center" valign="top"><img src="docs/readme/boards.png" alt="Picking the board from pictures of all nine" width="400"></td>
 </tr>
 <tr>
 <td align="center">Plug in and press Connect</td>
@@ -19,7 +19,8 @@ Plug it in, press Connect, press Install. No terminal, no installer.
 
 **[Open the flasher](https://kkdao.github.io/krux-web-flasher/)** &nbsp;·&nbsp;
 [Offline copy](https://github.com/kkdao/krux-web-flasher/releases/latest) &nbsp;·&nbsp;
-[Krux docs](https://selfcustody.github.io/krux/)
+[Krux docs](https://selfcustody.github.io/krux/) &nbsp;·&nbsp;
+[X](https://x.com/DIYbitcoin)
 
 </div>
 
@@ -47,9 +48,9 @@ It needs no internet. Check it in Sparrow before you open it:
 2. In Sparrow open **Tools**, then **Verify Download**, and drop the page's
    `.asc` file on that window.
 3. In the **Public Key** row choose `kkdao.asc`.
-4. Open kkdao's X profile yourself and hold the pointer over Sparrow's
-   **Signed By** line. The fingerprint there must match the one on the
-   profile.
+4. Open [x.com/DIYbitcoin](https://x.com/DIYbitcoin) yourself and hold the
+   pointer over Sparrow's **Signed By** line. The fingerprint there must
+   match the one on that profile.
 5. Open the HTML file only if they match and Sparrow says **Ready to install**.
 
 Compare with the X profile, not with a fingerprint you find in the download:
