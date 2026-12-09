@@ -9,8 +9,8 @@
   <img src="docs/readme/flash-light.gif" alt="Pressing Connect, picking the Maix Dock, pressing Install Krux and seeing Krux is installed" width="640">
 </picture>
 
-**[Open the flasher](https://kkdao.github.io/krux-web-flasher/)** &nbsp;·&nbsp;
-[Offline copy](https://github.com/kkdao/krux-web-flasher/releases/latest) &nbsp;·&nbsp;
+**[Download](https://github.com/kkdao/krux-web-flasher/releases/latest)** &nbsp;·&nbsp;
+[Website](https://kkdao.github.io/krux-web-flasher/) &nbsp;·&nbsp;
 [Krux docs](https://selfcustody.github.io/krux/) &nbsp;·&nbsp;
 [X](https://x.com/DIYbitcoin)
 
@@ -21,29 +21,25 @@
 
 ## How to use it
 
-1. Open <https://kkdao.github.io/krux-web-flasher/> in **Chrome or Brave** on a
-   computer.
-2. Plug in the board, switch it on and press **Connect**.
-3. Pick your board and press **Install Krux**.
-
-Already running Krux? Upgrade with an
-[SD card](https://selfcustody.github.io/krux/getting-started/features/sd-card-update/)
-instead.
-
-## Check it first: the offline copy
-
-The [release](https://github.com/kkdao/krux-web-flasher/releases/latest) has
-the same page as one HTML file that works without internet. Check it in
-Sparrow first:
-
-1. Download the `.html` file, its `.asc` file and `kkdao.asc`.
+1. From the [latest release](https://github.com/kkdao/krux-web-flasher/releases/latest)
+   download the `.html` file, its `.asc` file and `kkdao.asc`.
 2. In Sparrow open **Tools**, then **Verify Download**, and drop the page's
    `.asc` file on that window.
 3. In the **Public Key** row choose `kkdao.asc`.
 4. Open [x.com/DIYbitcoin](https://x.com/DIYbitcoin) yourself and hold the
    pointer over Sparrow's **Signed By** line. The fingerprint there must
    match the one on that profile.
-5. Open the HTML file only if they match and Sparrow says **Ready to install**.
+5. Only if they match and Sparrow says **Ready to install**, open the HTML
+   file in **Chrome or Brave**. It needs no internet.
+6. Plug in the board, switch it on, press **Connect**, pick your board and
+   press **Install Krux**.
+
+The [website](https://kkdao.github.io/krux-web-flasher/) works the same way,
+but it can't be checked in Sparrow.
+
+Already running Krux? Upgrade with an
+[SD card](https://selfcustody.github.io/krux/getting-started/features/sd-card-update/)
+instead.
 
 ## Boards
 

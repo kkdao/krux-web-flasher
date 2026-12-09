@@ -208,9 +208,10 @@
         h("label", { class: "confirm" }, box,
           h("span", { text: "I checked this file in Sparrow and it said Ready to install." })));
     }
-    return h("p", { class: "small hint" }, "Want to check it first? ",
-      h("a", { href: OFFLINE_PAGE, rel: "noopener noreferrer", target: "_blank", text: "Use the offline copy" }),
-      ", checked in Sparrow.");
+    return h("div", { class: "note" },
+      h("p", {}, "This website copy can't be checked. The safe way is the ",
+        h("a", { href: OFFLINE_PAGE, rel: "noopener noreferrer", target: "_blank", text: "offline copy" }),
+        ", checked in Sparrow."));
   }
 
   // What the page can tell by itself: which kind of computer this is. It
@@ -244,13 +245,12 @@
     return [
       h("h1", { text: "Install Krux on your board" }),
       h("p", { class: "lead", text: "Plug in the board, switch it on and press Connect. It may be listed as \"USB Serial\". If it is listed twice, pick the second one." }),
-      fromFile ? trustNote(button) : null,
+      trustNote(button),
       note ? (note.notListed ? notListedHelp() : h("div", { class: "note warn" }, h("strong", { text: note.title }), h("p", { text: note.text }))) : null,
       h("div", { class: "actions" }, button),
       h("p", { class: "small hint" }, "Already running Krux? ",
         h("a", { href: SD_DOC, rel: "noopener noreferrer", target: "_blank", text: "Upgrade with an SD card instead" }),
         ". The device checks the new firmware itself and never meets a computer."),
-      fromFile ? null : trustNote(),
     ];
   };
 
