@@ -43,7 +43,41 @@
     return { verified: true, version: version, sha256: hash };
   }
 
-  var api = { sha256Hex: sha256Hex, versions: versions, pinned: pinned, checkPinned: checkPinned };
+  // Krux's own release zip, as the user downloaded it from Krux's release
+  // page. Krux signs SHA256SUMS, which lists this zip's SHA-256, so the
+  // zip is used only if its hash is the one pinned for the newest release.
+  // The board files are then read out of it and each checked again by
+  // checkPinned.
+  var MAX_ZIP = 256 * 1024 * 1024;
+  function notKruxZip() {
+    var version = versions()[0] || "";
+    return kfpkg.FileError("This is not the official Krux " + version + " zip (krux-" + version + ".zip). It was not used.");
+  }
+  async function checkKruxZip(bytes) {
+    var version = versions()[0];
+    if (!version) throw kfpkg.FileError("This page has no Krux release to compare the zip with.");
+    var want = releases[version].zipSha256;
+    var notKrux = notKruxZip();
+    // Too large to be Krux's zip: refused before anything is copied.
+    if (!bytes || !(bytes.byteLength <= MAX_ZIP)) throw notKrux;
+    // A private copy: the bytes that were hashed are the bytes read later.
+    bytes = bytes instanceof Uint8Array ? new Uint8Array(bytes) : new Uint8Array(bytes).slice();
+    var hash = await sha256Hex(bytes);
+    if (!want || hash !== want) throw notKrux;
+    return { version: version, sha256: hash, zip: kfpkg.openZip(bytes) };
+  }
+
+  // A board's kboot.kfpkg, read from a zip checkKruxZip accepted.
+  async function fromKruxZip(checked, boardId) {
+    var pin = pinned(checked.version, boardId);
+    if (!pin) throw kfpkg.FileError("This page has no firmware for that board in " + checked.version + ".");
+    var bytes = await checked.zip.read("krux-" + checked.version + "/" + boardId + "/kboot.kfpkg", pin.size);
+    await checkPinned(bytes, checked.version, boardId);
+    return bytes;
+  }
+
+  var api = { sha256Hex: sha256Hex, versions: versions, pinned: pinned, checkPinned: checkPinned,
+    checkKruxZip: checkKruxZip, fromKruxZip: fromKruxZip, MAX_ZIP: MAX_ZIP, notKruxZip: notKruxZip };
   root.KruxRelease = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

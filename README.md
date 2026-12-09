@@ -4,10 +4,7 @@
 
 **Install [Krux](https://github.com/selfcustody/krux) from the browser. No terminal, no installer.**
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/flash-dark.gif">
-  <img src="docs/readme/flash-light.gif" alt="Pressing Connect, picking the Maix Dock, pressing Install Krux and seeing Krux is installed" width="640">
-</picture>
+<img src="docs/readme/flash.gif" alt="Pressing Connect, picking the Maix Dock, pressing Install Krux and seeing Krux is installed" width="640">
 
 **[Download](https://github.com/kkdao/krux-web-flasher/releases/latest)** &nbsp;·&nbsp;
 [Website](https://kkdao.github.io/krux-web-flasher/) &nbsp;·&nbsp;
@@ -21,6 +18,12 @@
 
 ## How to use it
 
+You check two downloads in Sparrow: the flasher, signed by kkdao, and Krux
+itself, signed by the Krux developers. The flasher then installs straight
+from Krux's own release zip.
+
+**The flasher**
+
 1. From the [latest release](https://github.com/kkdao/krux-web-flasher/releases/latest)
    download the `.html` file, its `.asc` file and `kkdao.asc`.
 2. In Sparrow open **Tools**, then **Verify Download**, and drop the page's
@@ -28,14 +31,29 @@
 3. In the **Public Key** row choose `kkdao.asc`.
 4. Open [x.com/DIYbitcoin](https://x.com/DIYbitcoin) yourself and hold the
    pointer over Sparrow's **Signed By** line. The fingerprint there must
-   match the one on that profile.
-5. Only if they match and Sparrow says **Ready to install**, open the HTML
-   file in **Chrome or Brave**. It needs no internet.
-6. Plug in the board, switch it on, press **Connect**, pick your board and
-   press **Install Krux**.
+   match the one on that profile, and Sparrow must say **Ready to install**.
 
-The [website](https://kkdao.github.io/krux-web-flasher/) works the same way,
-but it can't be checked in Sparrow.
+**Krux**
+
+5. From [Krux's release page](https://github.com/selfcustody/krux/releases/tag/v26.11.0)
+   download `krux-v26.11.0.zip`, `SHA256SUMS` and `SHA256SUMS.asc` into one
+   folder.
+6. Save the key of jdlcdl, the Krux maintainer, from
+   <https://github.com/jdlcdl.gpg> as `jdlcdl.asc`.
+7. In **Verify Download** drop `SHA256SUMS.asc` and choose `jdlcdl.asc` in
+   the **Public Key** row. Sparrow must say **Ready to install**.
+
+**Install**
+
+8. Open the flasher's HTML file in **Chrome or Brave**. It needs no internet.
+9. Choose `krux-v26.11.0.zip`. The flasher uses it only if it is the exact
+   zip Krux signed.
+10. Tick the box, plug in the board, switch it on, press **Connect**, pick
+    your board and press **Install Krux**.
+
+The [website](https://kkdao.github.io/krux-web-flasher/) installs the same
+firmware files in three clicks, and checks them against the same
+fingerprints, but you can't check the website itself in Sparrow.
 
 Already running Krux? Upgrade with an
 [SD card](https://selfcustody.github.io/krux/getting-started/features/sd-card-update/)
@@ -57,7 +75,9 @@ instead.
 
 ## What it installs
 
-- **Only the official Krux release**, checked against the Krux signing key.
+- **Only the official Krux release.** The offline copy installs from
+  Krux's own zip, the exact one Krux signed; the website uses the same
+  files.
 - **Never touches stored seed words or settings.**
 - **The same bytes as ktool**, Krux's own install tool.
 
@@ -67,19 +87,26 @@ instead.
 - The page sends exactly what `ktool.py` v0.1.1 sends. For each of the nine
   boards, ktool was recorded against a pretend board, and the tests require
   the same bytes in the same order.
-- `tools/add_release.py` downloads a Krux release, refuses it unless
-  `SHA256SUMS.sig` verifies with `keys/selfcustody.pem` (the key Krux
-  firmware itself trusts) and the hashes match, and only then writes each
-  board's fingerprint into `src/releases.js`.
-- The page does not check a signature in the browser. A check made by a page
-  is only as good as the page, so the real check is the one in Sparrow, on
-  the offline copy.
+- Krux signs `SHA256SUMS`, which lists the SHA-256 of `krux-v26.11.0.zip`.
+  `SHA256SUMS.asc` holds six developer signatures, jdlcdl's among them, and
+  `SHA256SUMS.sig` is signed with `selfcustody.pem`, the key Krux firmware
+  itself trusts. With a terminal you can check that one too, as the
+  [Krux docs](https://selfcustody.github.io/krux/getting-started/installing/from-pre-built-release/)
+  show.
+- `tools/add_release.py` checks `SHA256SUMS.sig` against
+  `keys/selfcustody.pem` and the zip against `SHA256SUMS`, and only then
+  writes the zip's SHA-256 and each board's fingerprint into
+  `src/releases.js`. The offline copy accepts a zip only if its SHA-256 is
+  that one, then reads the board's `kboot.kfpkg` from it and checks that
+  against its fingerprint too.
+- The offline copy holds no firmware. The website copy carries each board's
+  `kboot.kfpkg` beside the page, checked against the same fingerprints.
 - Stored seed words and settings live at flash address 0xD00000 and up. No
   Krux package writes there, and the writing code refuses any that would.
 - Before writing, the page checks that the board answers the way the chosen
   board should, and a flash chip smaller than the firmware is refused.
 - The website copy loads only files from its own folder. The offline copy
-  connects to nothing at all. `tests/build.test.js` checks both on the built
+  connects to nothing at all: it reads only the zip you choose. `tests/build.test.js` checks both on the built
   files.
 - Tested in Brave on macOS. Chrome, Windows and Linux use the same browser
   code but have not been tried yet.
@@ -110,8 +137,8 @@ Run the tests (Node, Python 3 and `openssl`):
 node --test "tests/*.test.js"
 ```
 
-The tests of `tools/add_release.py` are skipped unless `KRUX_RELEASE_DIR`
-points at a folder with the official release zip, `SHA256SUMS` and
+The tests that need Krux's release are skipped unless `KRUX_RELEASE_DIR`
+points at a folder with `krux-v26.11.0.zip`, `SHA256SUMS` and
 `SHA256SUMS.sig`.
 
 Add a Krux release, then make the offline copy for signing:
@@ -125,7 +152,7 @@ python3 tools/make_bundle.py --out some-folder
 ```
 
 Layout: `src/` is the page (`k210-isp.js` the flashing protocol, `kfpkg.js`
-reads `kboot.kfpkg`, `release.js` the fingerprint check, `app.js` the
+reads zips and `kboot.kfpkg`, `release.js` the fingerprint checks, `app.js` the
 screens), `tools/` builds and adds releases, `tests/` holds the tests, the
 pretend board and the ktool recordings, `firmware/` the official
 `kboot.kfpkg` files, unchanged.

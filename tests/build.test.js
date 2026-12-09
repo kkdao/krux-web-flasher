@@ -29,6 +29,8 @@ const pages = { site: fs.readFileSync(SITE, "utf8"), demo: fs.readFileSync(DEMO,
 const ALLOWED = [
   "https://selfcustody.github.io/krux/getting-started/features/sd-card-update/",
   "https://github.com/kkdao/krux-web-flasher/releases/latest",  // a link to the offline copy
+  "https://github.com/selfcustody/krux/releases/tag/",  // Krux's release page, the version added in the page
+  "https://github.com/jdlcdl.gpg",   // the Krux maintainer's public key
   "http://www.w3.org/2000/svg",
   "https://github.com/loboris",      // in the ktool copyright notice, a comment
 ];
@@ -91,14 +93,11 @@ for (const [name, page] of Object.entries(pages)) {
   });
 }
 
-test("the offline copy carries every board's pinned firmware, and the website copy carries none", () => {
-  const blocks = {};
-  pages.offline.replace(/<script type="application\/octet-stream" id="fw-([a-z0-9_]+)">([\s\S]*?)<\/script>/g,
-    (_, id, body) => { blocks[id] = Buffer.from(body.replace(/\s+/g, ""), "base64"); return ""; });
+test("the offline copy carries no firmware, and the website's firmware matches the pins", () => {
+  // The offline copy installs only from Krux's own release zip, chosen by the user.
+  for (const page of Object.values(pages)) assert.ok(!page.includes("application/octet-stream"));
+  assert.ok(fs.statSync(OFFLINE).size < 1024 * 1024);
   const pins = releases[RELEASE].boards;
-  assert.deepEqual(Object.keys(blocks).sort(), Object.keys(pins).sort());
-  for (const id of Object.keys(pins)) assert.equal(sha256(blocks[id]), pins[id].kfpkgSha256);
-  assert.ok(!pages.site.includes("application/octet-stream"));
   for (const id of Object.keys(pins)) {
     const beside = fs.readFileSync(path.join(ROOT, "dist/site/firmware", RELEASE, id, "kboot.kfpkg"));
     assert.equal(sha256(beside), pins[id].kfpkgSha256);
@@ -159,9 +158,18 @@ test("the page uses only the pretend USB serial when it is the demo", () => {
   const built = (f) => fs.readFileSync(path.join(ROOT, "dist", f), "utf8").slice(0, 400);
   assert.match(built("site/demo.html"), /<html lang="en" data-demo>/);
   assert.doesNotMatch(built("site/index.html"), /data-demo/);
-  // The offline copy does not open the port list until the Sparrow box is ticked.
-  assert.match(src, /function connect\(\) \{\s+if \(fromFile && !state\.checked\) return;\s+pickPort\(false\);/);
-  assert.match(src, /disabled: fromFile && !state\.checked, text: "Connect"/);
+  // The offline copy does not open the port list until Krux's zip is
+  // accepted and the Sparrow box is ticked,
+  assert.match(src, /function canConnect\(\) \{ return !fromFile \|\| \(state\.checked && !!state\.krux\); \}/);
+  assert.match(src, /function connect\(\) \{\s+if \(!canConnect\(\)\) return;\s+pickPort\(false\);/);
+  assert.match(src, /disabled: !canConnect\(\), text: "Connect"/);
+  // checks again once the port list closes and before an install starts,
+  assert.match(src, /if \(!keepBoard && !canConnect\(\)\) \{ go\("connect"\); return; \}/);
+  assert.match(src, /function startInstall\(\) \{\s+if \(!canConnect\(\)\) \{ go\("connect"\); return; \}/);
+  // refuses a file too large to be Krux's zip before reading it,
+  assert.match(src, /if \(file\.size > Release\.MAX_ZIP\) throw Release\.notKruxZip\(\);/);
+  // and it reads firmware only from that zip.
+  assert.match(src, /if \(fromFile\) \{\s+if \(!state\.krux\) return null;\s+bytes = await Release\.fromKruxZip\(state\.krux, board\.id\);/);
   // Nothing in the page reaches for the port list except through hasSerial's screens.
   assert.equal(src.split("navigator.serial.requestPort").length - 1, 1);
 });

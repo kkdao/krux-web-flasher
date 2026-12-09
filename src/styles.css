@@ -1,45 +1,25 @@
 /* Krux web flasher. System fonts, no outside files. */
 
 :root {
-  color-scheme: light dark;
-  --bg: #f3f1ea;
-  --surface: #ffffff;
-  --sunk: #e9e6dc;
-  --ink: #15161a;
-  --muted: #5a5e67;
-  --line: #d9d5ca;
-  --accent: #1d54e6;
-  --accent-ink: #ffffff;
-  --accent-soft: #e4eaff;
-  --ok: #0c7038;
-  --ok-soft: #dff3e6;
-  --warn: #8a5200;
-  --warn-soft: #fbeed3;
-  --bad: #b0241c;
-  --bad-soft: #fbe3e0;
+  color-scheme: dark;
+  --bg: #0b0c0f;
+  --surface: #14161b;
+  --sunk: #1d2027;
+  --ink: #f2f0ea;
+  --muted: #a3a7b0;
+  --line: #2b2e37;
+  --accent: #93b1ff;
+  --accent-ink: #0b0c0f;
+  --accent-soft: #1a2340;
+  --ok: #62d391;
+  --ok-soft: #12291c;
+  --warn: #f1b85b;
+  --warn-soft: #2c2210;
+  --bad: #ff8d83;
+  --bad-soft: #2f1614;
   --radius: 14px;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0c0f;
-    --surface: #14161b;
-    --sunk: #1d2027;
-    --ink: #f2f0ea;
-    --muted: #a3a7b0;
-    --line: #2b2e37;
-    --accent: #93b1ff;
-    --accent-ink: #0b0c0f;
-    --accent-soft: #1a2340;
-    --ok: #62d391;
-    --ok-soft: #12291c;
-    --warn: #f1b85b;
-    --warn-soft: #2c2210;
-    --bad: #ff8d83;
-    --bad-soft: #2f1614;
-  }
 }
 
 * { box-sizing: border-box; }
@@ -204,6 +184,8 @@ details h3 { font-size: .95rem; margin: .9rem 0 .25rem; }
 .pill { display: inline-flex; align-items: center; gap: .35rem; font-size: .84rem; font-weight: 650; border-radius: 999px; padding: .12rem .6rem; }
 .pill.ok { background: var(--ok-soft); color: var(--ok); }
 .pill.warn { background: var(--warn-soft); color: var(--warn); }
+.bad-text { color: var(--bad); }
+.hidden { display: none; }
 .hash { display: block; font-family: var(--mono); font-size: .8rem; color: var(--muted); word-break: break-all; }
 
 

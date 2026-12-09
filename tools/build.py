@@ -4,7 +4,8 @@
   dist/site/index.html             the website: firmware sits beside it
   dist/site/firmware/<version>/    the pinned kboot.kfpkg files
   dist/site/demo.html              the same page with a pretend board
-  dist/krux-web-flasher-<v>.html   the offline copy: firmware inside the file
+  dist/krux-web-flasher-<v>.html   the offline copy: installs from Krux's own
+                                   release zip, which the user chooses
 
 Every script and style is put inside the page and named by hash in the
 page's content security policy, so the page can run nothing else and can
@@ -66,19 +67,6 @@ def images_script() -> str:
     return "window.KRUX_IMAGES = " + json.dumps(table, sort_keys=True) + ";"
 
 
-def firmware_blocks(version: str, rel: dict) -> str:
-    """Each board's kboot.kfpkg as a data block the page reads, never runs."""
-    out = []
-    for board, pin in sorted(rel[version]["boards"].items()):
-        data = (ROOT / "firmware" / version / board / "kboot.kfpkg").read_bytes()
-        if hashlib.sha256(data).hexdigest() != pin["kfpkgSha256"]:
-            raise BuildError(f"firmware/{version}/{board}/kboot.kfpkg does not match its pin")
-        b64 = base64.b64encode(data).decode()
-        lines = "\n".join(b64[i:i + 120] for i in range(0, len(b64), 120))
-        out.append(f'<script type="application/octet-stream" id="fw-{board}">\n{lines}\n</script>')
-    return "\n".join(out)
-
-
 def build(kind: str, version: str, rel: dict) -> str:
     """kind: "site" | "offline" | "demo"."""
     page = (SRC / "index.html").read_text()
@@ -103,7 +91,6 @@ def build(kind: str, version: str, rel: dict) -> str:
     page = page.replace(STYLE_TAG, "<style>\n" + style + "</style>")
     page = SCRIPT_TAG.sub(lambda m: inline_script(m.group(1), (SRC / m.group(1)).read_text()), page)
     page = page.replace("<!--IMAGES-->", inline_script("images", images_script()))
-    page = page.replace("<!--FIRMWARE-->", firmware_blocks(version, rel) if kind == "offline" else "")
     demo = ""
     if kind == "demo":
         demo = (inline_script("fake-k210.js", (ROOT / "tests" / "fake-k210.js").read_text())
@@ -140,10 +127,13 @@ def main() -> int:
         site.mkdir(parents=True)
         (site / "index.html").write_text(build("site", version, rel))
         (site / "demo.html").write_text(build("demo", version, rel))
-        for board in sorted(rel[version]["boards"]):
+        for board, pin in sorted(rel[version]["boards"].items()):
+            data = (ROOT / "firmware" / version / board / "kboot.kfpkg").read_bytes()
+            if len(data) != pin["size"] or hashlib.sha256(data).hexdigest() != pin["kfpkgSha256"]:
+                raise BuildError(f"firmware/{version}/{board}/kboot.kfpkg does not match its pin")
             target = site / "firmware" / version / board / "kboot.kfpkg"
             target.parent.mkdir(parents=True)
-            shutil.copyfile(ROOT / "firmware" / version / board / "kboot.kfpkg", target)
+            target.write_bytes(data)
         offline = DIST / f"krux-web-flasher-{version}.html"
         offline.write_text(build("offline", version, rel))
     except BuildError as err:

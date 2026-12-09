@@ -45,6 +45,31 @@ test("a board's file is refused for another board and for an unknown release", a
   await assert.rejects(release.checkPinned(kfpkg("maixpy_dock"), RELEASE, "maixpy_nope"), bad);
 });
 
+// ---- the offline copy: Krux's own release zip, chosen by the user --------
+
+test("a zip that is not Krux's signed one is refused, even with the right files inside", async () => {
+  const lookalike = makeZip(Object.keys(releases[RELEASE].boards).map((id) =>
+    ({ name: `krux-${RELEASE}/${id}/kboot.kfpkg`, data: kfpkg(id) })));
+  await assert.rejects(release.checkKruxZip(lookalike), bad);
+  await assert.rejects(release.checkKruxZip(new Uint8Array(0)), bad);
+});
+
+test("Krux's own release zip is accepted and every board's file is read from it", { skip: !haveOfficial }, async () => {
+  const zip = new Uint8Array(fs.readFileSync(path.join(OFFICIAL, `krux-${RELEASE}.zip`)));
+  const checked = await release.checkKruxZip(zip);
+  assert.equal(checked.version, RELEASE);
+  assert.equal(checked.sha256, releases[RELEASE].zipSha256);
+  for (const id of Object.keys(releases[RELEASE].boards)) {
+    assert.deepEqual(await release.fromKruxZip(checked, id), kfpkg(id));
+  }
+  const changed = zip.slice();
+  changed[zip.length >> 1] ^= 1;
+  await assert.rejects(release.checkKruxZip(changed), bad);
+  // Changing the caller's bytes after the check does not change what is read.
+  zip.fill(0);
+  assert.deepEqual(await release.fromKruxZip(checked, "maixpy_dock"), kfpkg("maixpy_dock"));
+});
+
 // ---- tools/add_release.py: what gets pinned in the first place ----------
 
 // A copy of the tool and the key in a temp folder, so a run that wrongly
