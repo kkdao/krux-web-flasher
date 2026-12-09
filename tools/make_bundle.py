@@ -42,7 +42,7 @@ def main() -> int:
     sig = args.out / (name + ".asc")
     new = built[0].read_bytes()
     if target.exists() and target.read_bytes() == new:
-        print("unchanged; any signature beside it still fits")
+        print("HTML unchanged; existing signature left untouched")
     else:
         staged = args.out / (name + ".new")
         staged.write_bytes(new)

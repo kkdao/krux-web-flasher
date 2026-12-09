@@ -41,14 +41,15 @@ open it:
 2. In Sparrow open Tools, then Verify Download, and drop the `.asc` file
    on that window.
 3. In the Public Key row choose kkdao's key.
-4. Hold the pointer over the Signed By line. The fingerprint it shows
-   must be `C717 DA28 6B27 6AB0 32F4 F7CE 4626 E51F D67F E090`, the
-   same as on kkdao's X profile.
-5. Open the HTML file only if that matches and Sparrow says Ready to
+4. Open kkdao's X profile yourself and hold the pointer over Sparrow's
+   Signed By line. The fingerprint there must match the one on the
+   profile, all 40 characters.
+5. Open the HTML file only if they match and Sparrow says Ready to
    install.
 
-A changed copy could change this README or the page, but not kkdao's X
-profile. Once checked, the page talks to no website. Its Connect button
+Compare with the X profile, not with a fingerprint written in this
+README or the page: a changed download could change those, but not
+kkdao's X profile. Once checked, the page talks to no website. Its Connect button
 stays locked until a box saying the check was done is ticked.
 
 A device that already runs Krux is better upgraded by SD card, which the
