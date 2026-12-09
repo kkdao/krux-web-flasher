@@ -12,6 +12,7 @@
   var Job = window.KruxJob;
 
   var SD_DOC = "https://selfcustody.github.io/krux/getting-started/features/sd-card-update/";
+  var OFFLINE_PAGE = "https://github.com/kkdao/krux-web-flasher/releases/latest";
   var BLOCKS = 32;
 
   var fromFile = location.protocol === "file:";
@@ -207,9 +208,9 @@
         h("label", { class: "confirm" }, box,
           h("span", { text: "I checked this file in Sparrow and it said Ready to install." })));
     }
-    return h("div", { class: "note" },
-      h("strong", { text: "You are trusting " + location.host }),
-      h("p", { text: "That is true of every web installer. To trust no website, use the offline copy of this page, checked in Sparrow." }));
+    return h("p", { class: "small hint" }, "Want to check it first? ",
+      h("a", { href: OFFLINE_PAGE, rel: "noopener noreferrer", target: "_blank", text: "Use the offline copy" }),
+      ", checked in Sparrow.");
   }
 
   // What the page can tell by itself: which kind of computer this is. It
@@ -242,7 +243,7 @@
     var note = state.connectNote;
     return [
       h("h1", { text: "Install Krux on your board" }),
-      h("p", { class: "lead", text: "Plug the board into this computer and switch it on. Then press Connect and pick it in the list your browser shows. It is listed under the name of its USB chip, for example \"USB Serial\", not as Krux or the board's name. If it is listed twice, pick the second one." }),
+      h("p", { class: "lead", text: "Plug in the board, switch it on and press Connect. It may be listed as \"USB Serial\". If it is listed twice, pick the second one." }),
       fromFile ? trustNote(button) : null,
       note ? (note.notListed ? notListedHelp() : h("div", { class: "note warn" }, h("strong", { text: note.title }), h("p", { text: note.text }))) : null,
       h("div", { class: "actions" }, button),

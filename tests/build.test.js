@@ -28,6 +28,7 @@ const pages = { site: fs.readFileSync(SITE, "utf8"), demo: fs.readFileSync(DEMO,
 // name of the SVG format (a label, not something that is fetched).
 const ALLOWED = [
   "https://selfcustody.github.io/krux/getting-started/features/sd-card-update/",
+  "https://github.com/kkdao/krux-web-flasher/releases/latest",  // a link to the offline copy
   "http://www.w3.org/2000/svg",
   "https://github.com/loboris",      // in the ktool copyright notice, a comment
 ];
