@@ -14,7 +14,8 @@
 </div>
 
 > [!NOTE]
-> A community tool by kkdao. Krux itself is made by selfcustody.
+> Beta. A community tool by kkdao, not part of Krux. Krux itself is made by
+> selfcustody.
 
 ## How to use it
 
@@ -25,7 +26,7 @@ from Krux's own release zip.
 **The flasher**
 
 1. From the [latest release](https://github.com/kkdao/krux-web-flasher/releases/latest)
-   download the `.html` file, its `.asc` file and `kkdao.asc`.
+   download `krux-web-flasher-beta.html`, its `.asc` file and `kkdao.asc`.
 2. In Sparrow open **Tools**, then **Verify Download**, and drop the page's
    `.asc` file on that window.
 3. In the **Public Key** row choose `kkdao.asc`.
