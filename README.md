@@ -2,20 +2,12 @@
 
 # Krux web flasher
 
-**Install [Krux](https://github.com/selfcustody/krux) on your board from the browser.**
+**Install [Krux](https://github.com/selfcustody/krux) from the browser. No terminal, no installer.**
 
-Plug it in, press Connect, press Install. No terminal, no installer.
-
-<table>
-<tr>
-<td align="center" valign="top"><img src="docs/readme/connect.png" alt="The first screen: Install Krux on your board, with a Connect button" width="400"></td>
-<td align="center" valign="top"><img src="docs/readme/boards.png" alt="Picking the board from pictures of all nine" width="400"></td>
-</tr>
-<tr>
-<td align="center">Plug in and press Connect</td>
-<td align="center">Pick your board</td>
-</tr>
-</table>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/flash-dark.gif">
+  <img src="docs/readme/flash-light.gif" alt="Pressing Connect, picking the Maix Dock, pressing Install Krux and seeing Krux is installed" width="640">
+</picture>
 
 **[Open the flasher](https://kkdao.github.io/krux-web-flasher/)** &nbsp;·&nbsp;
 [Offline copy](https://github.com/kkdao/krux-web-flasher/releases/latest) &nbsp;·&nbsp;
@@ -34,15 +26,15 @@ Plug it in, press Connect, press Install. No terminal, no installer.
 2. Plug in the board, switch it on and press **Connect**.
 3. Pick your board and press **Install Krux**.
 
-When it is done the board restarts into Krux. Already running Krux? Upgrade
-with an [SD card](https://selfcustody.github.io/krux/getting-started/features/sd-card-update/)
-instead: the device checks the new firmware itself.
+Already running Krux? Upgrade with an
+[SD card](https://selfcustody.github.io/krux/getting-started/features/sd-card-update/)
+instead.
 
 ## Check it first: the offline copy
 
 The [release](https://github.com/kkdao/krux-web-flasher/releases/latest) has
-the same page as one HTML file, with the firmware for every board inside it.
-It needs no internet. Check it in Sparrow before you open it:
+the same page as one HTML file that works without internet. Check it in
+Sparrow first:
 
 1. Download the `.html` file, its `.asc` file and `kkdao.asc`.
 2. In Sparrow open **Tools**, then **Verify Download**, and drop the page's
@@ -52,9 +44,6 @@ It needs no internet. Check it in Sparrow before you open it:
    pointer over Sparrow's **Signed By** line. The fingerprint there must
    match the one on that profile.
 5. Open the HTML file only if they match and Sparrow says **Ready to install**.
-
-Compare with the X profile, not with a fingerprint you find in the download:
-a changed download could change those, but not the profile.
 
 ## Boards
 
@@ -70,17 +59,11 @@ a changed download could change those, but not the profile.
 | WonderK | should work the same |
 | Embed Fire | should work the same |
 
-The four tested boards cover every USB chip and both reset styles the nine
-boards use.
-
 ## What it installs
 
-- **Only the official Krux release.** Each board's firmware must match the
-  fingerprint built into the page, taken from the release only after its
-  signature from the Krux key checked out.
-- **Never your stored seed words or settings.** That part of the board is
-  never written.
-- **The same bytes as Krux's own install tool**, ktool.
+- **Only the official Krux release**, checked against the Krux signing key.
+- **Never touches stored seed words or settings.**
+- **The same bytes as ktool**, Krux's own install tool.
 
 <details>
 <summary><b>More detail</b></summary>
