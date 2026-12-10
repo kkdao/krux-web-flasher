@@ -233,7 +233,7 @@
         h("p", { class: "small", text: "Krux itself, signed by the Krux developers:" }),
         h("ol", { class: "plain small", start: "4" },
           h("li", {}, "From ", link(KRUX_RELEASE + version, "Krux's release page"), " download " + zipName + ", SHA256SUMS and SHA256SUMS.asc into one folder."),
-          h("li", {}, "Save the key of jdlcdl, the Krux maintainer, from ", link(MAINTAINER_KEY, "github.com/jdlcdl.gpg"), " as jdlcdl.asc."),
+          h("li", {}, "Right click ", link(MAINTAINER_KEY, "github.com/jdlcdl.gpg"), ", the key of jdlcdl, the Krux maintainer, choose Save Link As and name it jdlcdl.asc."),
           h("li", { text: "In Verify Download, drop SHA256SUMS.asc and choose jdlcdl.asc as the Public Key. Sparrow must say Ready to install." }),
           h("li", { text: "Choose that " + zipName + " here. This page installs from it, and only if it is the zip Krux signed." })),
         h("div", { class: "actions" }, h("button", { class: "btn", type: "button", disabled: state.kruxBusy, text: state.krux ? "Choose another zip" : "Choose " + zipName, onclick: function () { picker.click(); } }), picker),

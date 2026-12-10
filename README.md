@@ -39,8 +39,8 @@ from Krux's own release zip.
 5. From [Krux's release page](https://github.com/selfcustody/krux/releases/tag/v26.11.0)
    download `krux-v26.11.0.zip`, `SHA256SUMS` and `SHA256SUMS.asc` into one
    folder.
-6. Save the key of jdlcdl, the Krux maintainer, from
-   <https://github.com/jdlcdl.gpg> as `jdlcdl.asc`.
+6. Right click <https://github.com/jdlcdl.gpg>, the key of jdlcdl, the Krux
+   maintainer, choose **Save Link As** and name it `jdlcdl.asc`.
 7. In **Verify Download** drop `SHA256SUMS.asc` and choose `jdlcdl.asc` in
    the **Public Key** row. Sparrow must say **Ready to install**.
 
