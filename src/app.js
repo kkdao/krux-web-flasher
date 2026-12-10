@@ -387,7 +387,7 @@
   };
 
   views.working = function () {
-    var p = state.progress;
+    var p = state.progress, job = state.job;
     var ratio = p ? p.sent / p.total : 0;
     var blocks = h("div", { class: "blocks", "aria-hidden": "true" });
     for (var i = 0; i < BLOCKS; i++) blocks.appendChild(h("i", { class: i < Math.round(ratio * BLOCKS) ? "on" : "" }));
@@ -397,11 +397,11 @@
       if (elapsed > 1.5) left = "About " + duration(elapsed / p.sent * (p.total - p.sent)) + " left";
     }
     return [
-      h("h1", { text: "Installing Krux" }),
-      h("p", { class: "lead", text: "Keep the cable in and this tab open." }),
+      h("h1", { text: "Installing Krux" + (job ? " " + job.fw.version : "") }),
+      h("p", { class: "lead", text: (job ? "On the " + job.board.name + ". " : "") + "Keep the cable in and this tab open." }),
       h("div", { class: "meter", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(ratio * 100)), "aria-label": "Install progress" }, blocks),
       h("div", { class: "figures" },
-        h("span", { class: "pct", text: Math.round(ratio * 100) + "%" }),
+        p ? h("span", { class: "pct", text: Math.round(ratio * 100) + "%" }) : null,
         h("span", { class: "stage-text" }, h("span", { class: "pulse", "aria-hidden": "true" }), STAGE_TEXT[state.stage] || "Starting…", left ? " " + left + "." : "")),
       state.fellBack ? h("div", { class: "note" }, h("p", { text: "This board did not hold the fast speed, so the page went back to the normal one. Nothing was lost; it takes about three minutes." })) : null,
     ];
