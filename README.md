@@ -68,11 +68,11 @@ instead.
 | Maix Cube | ✅ |
 | M5StickV | ✅ |
 | TZT CanMV | ✅ |
-| Maix Amigo | should work the same |
-| Yahboom K210 | should work the same |
-| WonderMV | should work the same |
-| WonderK | should work the same |
-| Embed Fire | should work the same |
+| Maix Amigo | ✅ |
+| Yahboom K210 | ✅ |
+| WonderMV | ✅ |
+| WonderK | ✅ |
+| Embed Fire | ✅ |
 
 ## What it installs
 
