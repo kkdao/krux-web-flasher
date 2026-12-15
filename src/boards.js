@@ -21,14 +21,14 @@
 
   var BOARDS = [
     { id: "maixpy_m5stickv", name: "M5StickV", style: "goE", usb: FTDI_SINGLE, baud: 1500000, ports: "single", confirmed: true },
-    { id: "maixpy_amigo", name: "Maix Amigo", style: "goE", usb: FTDI_DUAL, baud: 1500000, ports: "dual", confirmed: false },
+    { id: "maixpy_amigo", name: "Maix Amigo", style: "goE", usb: FTDI_DUAL, baud: 1500000, ports: "dual", confirmed: true },
     { id: "maixpy_cube", name: "Maix Cube", style: "goE", usb: FTDI_DUAL, baud: 1500000, ports: "dual", confirmed: true },
-    { id: "maixpy_yahboom", name: "Yahboom K210", style: "goE", usb: CH340, baud: 1500000, ports: "single", confirmed: false },
+    { id: "maixpy_yahboom", name: "Yahboom K210", style: "goE", usb: CH340, baud: 1500000, ports: "single", confirmed: true },
     { id: "maixpy_dock", name: "Maix Dock", style: "dan", usb: CH340, baud: 1500000, ports: "single", confirmed: true },
-    { id: "maixpy_wonder_mv", name: "WonderMV", style: "dan", usb: CH340, baud: 1500000, ports: "single", confirmed: false },
-    { id: "maixpy_wonder_k", name: "WonderK", style: "dan", usb: CH340, baud: 1500000, ports: "single", confirmed: false, picture: false },
+    { id: "maixpy_wonder_mv", name: "WonderMV", style: "dan", usb: CH340, baud: 1500000, ports: "single", confirmed: true },
+    { id: "maixpy_wonder_k", name: "WonderK", style: "dan", usb: CH340, baud: 1500000, ports: "single", confirmed: true, picture: false },
     { id: "maixpy_tzt", name: "TZT CanMV", style: "dan", usb: CH9102, baud: 1500000, ports: "single", confirmed: true },
-    { id: "maixpy_embed_fire", name: "Embed Fire", style: "dan", usb: CH340, baud: 400000, ports: "single", confirmed: false },
+    { id: "maixpy_embed_fire", name: "Embed Fire", style: "dan", usb: CH340, baud: 400000, ports: "single", confirmed: true },
   ];
 
   // The four USB chips above, for the browser's port list.

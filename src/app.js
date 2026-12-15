@@ -187,7 +187,7 @@
     return [
       h("div", { class: "result-mark warn" }, icon("warn")),
       h("h1", { text: "This browser cannot reach a USB board" }),
-      h("p", { class: "lead", text: "Installing from a web page needs a browser with USB serial. Chrome, Brave, Edge and Opera on a computer have it. Safari, Firefox and phone browsers do not." }),
+      h("p", { class: "lead", text: "Installing from a web page needs a browser with USB serial. Chrome, Brave, Edge, Opera, Firefox and Tor Browser on a computer have it. Safari and phone browsers do not." }),
       fromFile
         ? h("p", { text: "This file is fine. Open it in one of those browsers instead: drag the file onto the browser's window, or right click the file and choose Open With." })
         : h("p", { text: "Open this same address in one of those browsers." }),

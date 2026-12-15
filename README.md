@@ -109,8 +109,9 @@ instead.
 - The website copy loads only files from its own folder. The offline copy
   connects to nothing at all: it reads only the zip you choose. `tests/build.test.js` checks both on the built
   files.
-- Tested in Brave on macOS. Chrome, Windows and Linux use the same browser
-  code but have not been tried yet.
+- Installs tested on all nine boards in Chrome, Brave, Opera, Firefox and
+  Tor Browser. Tor Browser needs its security level on Standard or Safer,
+  since Safest turns off JavaScript.
 
 </details>
 
