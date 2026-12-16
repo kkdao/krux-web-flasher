@@ -80,8 +80,21 @@
     var count = view.getUint16(end + 10, true);
     var dirSize = view.getUint32(end + 12, true);
     var dirAt = view.getUint32(end + 16, true);
-    if (count === 0xffff || dirAt === 0xffffffff || dirAt + dirSize > end) {
+    // One disk only, holding every entry.
+    if (view.getUint16(end + 4, true) !== 0 || view.getUint16(end + 6, true) !== 0 ||
+        view.getUint16(end + 8, true) !== count) {
       throw FileError("This zip file is in a form that cannot be read here.");
+    }
+    if (count === 0xffff || dirAt === 0xffffffff ||
+        (end >= 20 && view.getUint32(end - 20, true) === 0x07064b50)) {
+      throw FileError("This zip file is in a form that cannot be read here.");
+    }
+    // One place for everything: the end record's comment runs to the end
+    // of the file, and the list of files ends exactly at the end record.
+    // Other zip readers shift every offset when bytes stand in front of
+    // the zip or in a gap, and would then read other bytes than this one.
+    if (end + 22 + view.getUint16(end + 20, true) !== bytes.length || dirAt + dirSize !== end) {
+      throw FileError("This zip file is damaged.");
     }
 
     var entries = Object.create(null), names = [];
@@ -98,6 +111,12 @@
       var name;
       try { name = decoder.decode(bytes.subarray(at + 46, at + 46 + nameLen)); }
       catch (e) { throw FileError("This zip file is damaged."); }
+      // Only the flags an ordinary zip uses: password (refused below),
+      // deflate options, sizes after the data (refused below) and UTF-8
+      // names. Patch data, strong encryption and the rest are not read.
+      if ((view.getUint16(at + 8, true) & ~0x080f) || view.getUint16(at + 34, true) !== 0) {
+        throw FileError("This zip file is packed in a way that cannot be read here.");
+      }
       var entry = {
         flags: view.getUint16(at + 8, true),
         method: view.getUint16(at + 10, true),
@@ -131,6 +150,7 @@
         if (bytes[e.local + 30 + k] !== e.rawName[k]) throw FileError("This zip file is damaged.");
       }
       var localFlags = view.getUint16(e.local + 6, true);
+      if (localFlags & ~0x080f) throw FileError("This zip file is packed in a way that cannot be read here.");
       if (((localFlags ^ e.flags) & 1) || view.getUint16(e.local + 8, true) !== e.method) throw FileError("This zip file is damaged.");
       // Bit 3 means the sizes follow the data instead of standing in the
       // record. No Krux package is written that way, and such a file

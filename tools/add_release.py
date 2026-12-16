@@ -46,8 +46,11 @@ KEY = ROOT / "keys" / "selfcustody.pem"
 SIGNER_PUBKEY = "03339e883157e45891e61ca9df4cd3bb895ef32d475b8e793559ea10a36766689b"
 RELEASE_URL = "https://github.com/selfcustody/krux/releases/download/{v}/{name}"
 FLASH_SIZE = 16 * 1024 * 1024
-ZIP_NAME = re.compile(r"^krux-(v\d+\.\d+\.\d+)\.zip$")
-BOARD_DIR = re.compile(r"^maixpy_[a-z0-9_]+$")
+MAX_SUMS = 64 * 1024  # the same limits as src/release.js
+VERSION = r"v[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}"
+ZIP_NAME = re.compile(rf"^krux-({VERSION})\.zip$")
+ZIP_FOLDER = re.compile(rf"^krux-({VERSION})/")
+BOARD_DIR = re.compile(r"maixpy_[a-z0-9_]+")
 
 
 class Refused(Exception):
@@ -80,14 +83,31 @@ def check_signature(sums: bytes, sig_copy: pathlib.Path, key_copy: pathlib.Path)
         raise Refused("SHA256SUMS.sig is not a valid signature by the Krux release key")
 
 
-def listed_hash(sums_text: str, name: str) -> str:
-    for line in sums_text.splitlines():
-        parts = line.split()
-        if len(parts) == 2 and parts[1].lstrip("*") == name:
-            if not re.fullmatch(r"[0-9a-f]{64}", parts[0]):
-                break
-            return parts[0]
-    raise Refused(f"SHA256SUMS does not list {name}")
+def listed_hash(sums: bytes, name: str) -> str:
+    # The same rule as listedName in src/release.js: plain ASCII, every
+    # line but empty ones is a hash, a space and a name, no name twice, and
+    # the hash found for this name on no other line.
+    try:
+        sums_text = sums.decode("ascii")
+    except UnicodeDecodeError:
+        raise Refused("SHA256SUMS is not plain text") from None
+    rows = []
+    for line in sums_text.split("\n"):
+        if line == "":
+            continue
+        m = re.fullmatch(r"([0-9a-f]{64}) [ *]([!-~]+)\r?", line)
+        if not m:
+            raise Refused("SHA256SUMS has a line that is not a hash and a name")
+        rows.append((m.group(1), m.group(2)))
+    names = [n for _, n in rows]
+    if len(set(names)) != len(names):
+        raise Refused("SHA256SUMS lists a name twice")
+    found = [h for h, n in rows if n == name]
+    if not found:
+        raise Refused(f"SHA256SUMS does not list {name}")
+    if [h for h, _ in rows].count(found[0]) != 1:
+        raise Refused(f"SHA256SUMS lists the hash of {name} twice")
+    return found[0]
 
 
 def find_inputs(directory: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
@@ -115,9 +135,17 @@ def read_boards(zip_bytes: bytes, version: str) -> dict[str, bytes]:
     prefix = f"krux-{version}/"
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
         for info in zf.infolist():
+            # The plain ASCII name the page reads, not one Python took from
+            # an extra field or cut short.
+            if info.filename != info.orig_filename or not info.orig_filename.isascii():
+                raise Refused(f"the zip has an entry name the page would read differently: {info.orig_filename!r}")
+            # One krux-vX folder only, as src/release.js requires.
+            other = ZIP_FOLDER.match(info.filename)
+            if other and other.group(1) != version:
+                raise Refused("the zip holds more than one krux-vX folder")
             parts = info.filename.split("/")
             if (len(parts) == 3 and info.filename.startswith(prefix)
-                    and parts[2] == "kboot.kfpkg" and BOARD_DIR.match(parts[1])):
+                    and parts[2] == "kboot.kfpkg" and BOARD_DIR.fullmatch(parts[1])):
                 if info.file_size > FLASH_SIZE:
                     raise Refused(f"{info.filename} is larger than the flash chip")
                 if parts[1] in boards:
@@ -165,6 +193,8 @@ def add(directory: pathlib.Path) -> str:
     key = KEY.read_bytes()
     sums = sums_path.read_bytes()
     sig = sig_path.read_bytes()
+    if len(sums) > MAX_SUMS:
+        raise Refused("SHA256SUMS is too large to be Krux's")
     zip_bytes = zip_path.read_bytes()
 
     # openssl wants files: give it private copies of the bytes just read.
@@ -176,11 +206,7 @@ def add(directory: pathlib.Path) -> str:
         check_key(key_copy)
         check_signature(sums, sig_copy, key_copy)
 
-    try:
-        sums_text = sums.decode("ascii")
-    except UnicodeDecodeError:
-        raise Refused("SHA256SUMS is not plain text") from None
-    want = listed_hash(sums_text, zip_path.name)
+    want = listed_hash(sums, zip_path.name)
     got = sha256(zip_bytes)
     if got != want:
         raise Refused(f"{zip_path.name} does not match SHA256SUMS")
@@ -239,7 +265,7 @@ def main() -> int:
         if args.from_dir:
             version = add(args.from_dir)
         else:
-            if not re.fullmatch(r"v\d+\.\d+\.\d+", args.version):
+            if not re.fullmatch(VERSION, args.version):
                 raise Refused("version must look like v26.11.0")
             with tempfile.TemporaryDirectory() as tmp:
                 download(args.version, pathlib.Path(tmp))

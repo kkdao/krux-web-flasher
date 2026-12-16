@@ -13,8 +13,7 @@
 
   var SD_DOC = "https://selfcustody.github.io/krux/getting-started/features/sd-card-update/";
   var OFFLINE_PAGE = "https://github.com/kkdao/krux-web-flasher/releases/latest";
-  var KRUX_RELEASE = "https://github.com/selfcustody/krux/releases/tag/";
-  var MAINTAINER_KEY = "https://github.com/jdlcdl.gpg";
+  var KRUX_RELEASE = "https://github.com/selfcustody/krux/releases/latest";
   var BLOCKS = 32;
 
   var fromFile = location.protocol === "file:";
@@ -47,9 +46,9 @@
     result: null,
     error: null,
     connectNote: null,
-    checked: false,     // offline copy: the user says both downloads were checked in Sparrow
-    krux: null,         // offline copy: Krux's release zip, once its hash matched
-    kruxNote: null,     // why a chosen zip was not used
+    checked: false,     // offline copy: the user says this page was checked in Sparrow
+    krux: null,         // offline copy: Krux's release zip, once Krux's signature on it was good
+    kruxNote: null,     // why the chosen files were not used
     kruxBusy: false,
   };
 
@@ -201,60 +200,66 @@
     return h("a", { href: href, rel: "noopener noreferrer", target: "_blank", text: text });
   }
 
-  // The offline copy installs only from Krux's own release zip, which the
-  // user downloads from Krux and checks in Sparrow with the Krux
-  // maintainer's key. Connect stays off until that zip is chosen here and
-  // the box is ticked.
+  // The offline copy installs only from Krux's own release files, chosen
+  // here, and only once Krux's signature on them is good. Connect stays off
+  // until then and until the box is ticked.
   function canConnect() { return !fromFile || (state.checked && !!state.krux); }
 
   function trustNote(button) {
     if (fromFile) {
-      var version = Release.versions()[0] || "";
-      var zipName = "krux-" + version + ".zip";
       var box = h("input", { type: "checkbox", checked: state.checked, onchange: function () {
         state.checked = box.checked;
         button.disabled = !canConnect();
       } });
-      var picker = h("input", { type: "file", accept: ".zip", class: "hidden", onchange: function () {
-        if (picker.files && picker.files[0]) chooseKruxZip(picker.files[0]);
+      var picker = h("input", { type: "file", multiple: true, class: "hidden", onchange: function () {
+        if (picker.files && picker.files.length) chooseKruxFiles(picker.files);
       } });
-      var zipLine = state.kruxBusy
-        ? h("p", { class: "small", text: "Checking the zip…" })
+      var filesLine = state.kruxBusy
+        ? h("p", { class: "small", text: "Checking Krux's signature…" })
         : state.krux
-          ? h("p", { class: "small" }, h("span", { class: "pill ok", text: "Official" }), " This is Krux's own " + zipName + ", the one Krux signed.")
+          ? h("p", { class: "small" }, h("span", { class: "pill ok", text: "Signed by Krux" }), " " + state.krux.version + ", signature checked.")
           : state.kruxNote ? h("p", { class: "small bad-text", text: state.kruxNote }) : null;
       return h("div", { class: "note" },
-        h("strong", { text: "Before you connect: check two downloads in Sparrow" }),
-        h("p", { class: "small", text: "This flasher, signed by kkdao:" }),
+        h("strong", { text: "Before you connect" }),
+        h("p", { class: "small", text: "Check this flasher in Sparrow. It is signed by kkdao:" }),
         h("ol", { class: "plain small" },
           h("li", { text: "In Sparrow open Tools, then Verify Download." }),
           h("li", { text: "Drop the .asc file that came with this page onto that window. In the Public Key row, choose kkdao.asc." }),
           h("li", { text: "Hold the pointer over Signed By. Its fingerprint must match the one on kkdao's X profile, x.com/DIYbitcoin, which you open yourself (not from this page), and Sparrow must say Ready to install." })),
-        h("p", { class: "small", text: "Krux itself, signed by the Krux developers:" }),
+        h("p", { class: "small", text: "Then choose Krux. This page checks Krux's signature itself:" }),
         h("ol", { class: "plain small", start: "4" },
-          h("li", {}, "From ", link(KRUX_RELEASE + version, "Krux's release page"), " download " + zipName + ", SHA256SUMS and SHA256SUMS.asc into one folder."),
-          h("li", {}, "Right click ", link(MAINTAINER_KEY, "github.com/jdlcdl.gpg"), ", the key of jdlcdl, the Krux maintainer, choose Save Link As and name it jdlcdl.asc."),
-          h("li", { text: "In Verify Download, drop SHA256SUMS.asc and choose jdlcdl.asc as the Public Key. Sparrow must say Ready to install." }),
-          h("li", { text: "Choose that " + zipName + " here. This page installs from it, and only if it is the zip Krux signed." })),
-        h("div", { class: "actions" }, h("button", { class: "btn", type: "button", disabled: state.kruxBusy, text: state.krux ? "Choose another zip" : "Choose " + zipName, onclick: function () { picker.click(); } }), picker),
-        zipLine,
+          h("li", {}, "From ", link(KRUX_RELEASE, "Krux's release page"), " download the krux zip, SHA256SUMS and SHA256SUMS.sig."),
+          h("li", { text: "Choose all three here. The page installs only if Krux's signature on them is good." })),
+        h("div", { class: "actions" }, h("button", { class: "btn", type: "button", disabled: state.kruxBusy, text: state.krux ? "Choose other files" : "Choose the three files", onclick: function () { picker.click(); } }), picker),
+        filesLine,
         h("label", { class: "confirm" }, box,
-          h("span", { text: "I checked both in Sparrow and both said Ready to install." })));
+          h("span", { text: "I checked this flasher in Sparrow and it said Ready to install." })));
     }
     return h("div", { class: "note" },
       h("p", {}, "To verify what you install, use the ", link(OFFLINE_PAGE, "offline copy"),
-        ". You check it in Sparrow, check Krux's own release in Sparrow with the Krux maintainer's key, and it installs straight from Krux's release zip."));
+        ". You check it in Sparrow, and it checks Krux's own signature on Krux's release files before it installs."));
   }
 
-  async function chooseKruxZip(file) {
+  async function chooseKruxFiles(list) {
     go("connect", { krux: null, kruxNote: null, kruxBusy: true });
     var krux = null, note = null;
     try {
-      // Too large to be Krux's zip: refused before the browser reads it.
-      if (file.size > Release.MAX_ZIP) throw Release.notKruxZip();
-      krux = await Release.checkKruxZip(new Uint8Array(await file.arrayBuffer()));
+      // Sorted by name first and every size checked, so nothing is read
+      // unless all of Krux's files are there, each no larger than its kind
+      // can be, and no other chosen file is read at all.
+      var kinds = Release.sortFiles(list), picked = [], files = [];
+      for (var kind in kinds) {
+        var f = kinds[kind];
+        if (!f) continue;
+        if (!(f.size <= Release.LIMITS[kind])) throw Kfpkg.FileError(f.name + " is too large to be a Krux release file.");
+        picked.push(f);
+      }
+      for (var i = 0; i < picked.length; i++) {
+        files.push({ name: picked[i].name, bytes: new Uint8Array(await picked[i].arrayBuffer()) });
+      }
+      krux = await Release.checkSigned(files);
     } catch (err) {
-      note = err && err.code === "bad-file" ? err.message : "The zip could not be read.";
+      note = err && err.code === "bad-file" ? err.message : "The files could not be read.";
     }
     go("connect", { krux: krux, kruxNote: note, kruxBusy: false });
   }
@@ -348,13 +353,13 @@
     if (!fw) {
       return h("dd", {}, h("span", { class: "pill warn", text: "Missing" }),
         h("span", { class: "sub", text: state.fwNote || (fromFile
-          ? "Choose Krux's release zip on the first screen."
+          ? "Choose Krux's release files on the first screen."
           : "The firmware could not be loaded. Reload the page and try again.") }));
     }
     return h("dd", {},
       "Krux " + fw.version + " for " + state.board.name, " ",
-      h("span", { class: "pill ok" }, "Official release"),
-      h("span", { class: "sub", text: fromFile ? "Read from Krux's own release zip, the one Krux signed." : "The same file as in the official Krux release." }),
+      h("span", { class: "pill ok" }, fromFile ? "Signed by Krux" : "Official release"),
+      h("span", { class: "sub", text: fromFile ? "Read from Krux's release zip, after this page checked Krux's signature on it." : "The same file as in the official Krux release." }),
       h("span", { class: "hash", title: fw.sha256, text: "Fingerprint (SHA-256) " + shortHash(fw.sha256) }));
   }
 
@@ -415,15 +420,17 @@
       row("Firmware", ["Krux " + fw.version + " for " + board.name,
         h("span", { class: "hash", text: "SHA-256 " + fw.sha256 })]);
       if (fromFile && state.krux) {
-        row("Krux zip", ["krux-" + state.krux.version + ".zip, the one Krux signed",
+        row("Krux zip", ["Krux " + state.krux.version + ", signed by Krux",
           h("span", { class: "hash", text: "SHA-256 " + state.krux.sha256 })]);
       }
       row("Check", fromFile
-        ? "The zip matched the one Krux signed, and this board's file inside it matched its fingerprint."
+        ? (state.krux && state.krux.scheme === "zip.sig"
+          ? "Krux's signature on this zip is good, checked with the Krux release key, the same key Krux has built in."
+          : "Krux's signature on SHA256SUMS is good, checked with the Krux release key, the same key Krux has built in, and SHA256SUMS lists this zip.")
         : "The file matched the fingerprint built into this page for that release and board.");
     }
     row("This page", fromFile
-      ? "Opened from a file on this computer. You said you checked it and Krux's release in Sparrow."
+      ? "Opened from a file on this computer. You said you checked it in Sparrow."
       : "Loaded from " + location.host + ". Whoever controls that site controls this page.");
     if (r.baud) row("Speed", r.fellBack ? r.baud + " baud. The board did not hold the faster speed." : r.baud + " baud");
     if (r.flashId) row("Flash chip", r.flashId.id + (r.flashId.sizeBytes ? ", " + Math.round(r.flashId.sizeBytes / 1048576) + " MB" : ""));
@@ -567,21 +574,22 @@
     pickPort(false);
   }
 
-  // The firmware for a board: from Krux's release zip the user chose (the
-  // offline copy) or from beside the page (the website).
+  // The firmware for a board: from Krux's release zip the user chose, once
+  // Krux's signature on it was good (the offline copy), or from beside the
+  // page, matched with its pin (the website).
   async function pageFirmware(board, signal) {
+    if (fromFile) {
+      if (!state.krux) return null;
+      var signed = await Release.fromSignedZip(state.krux, board.id);
+      return { boardId: board.id, verified: true, version: state.krux.version, sha256: await Release.sha256Hex(signed), parts: await Kfpkg.readKfpkg(signed) };
+    }
     var version = Release.versions()[0];
     if (!version || !Release.pinned(version, board.id)) return null;
     var bytes = null;
-    if (fromFile) {
-      if (!state.krux) return null;
-      bytes = await Release.fromKruxZip(state.krux, board.id);
-    } else {
-      try {
-        var res = await fetch("firmware/" + version + "/" + board.id + "/kboot.kfpkg", { cache: "no-store", credentials: "omit", redirect: "error", signal: signal });
-        if (res.ok) bytes = await readUpTo(res, Release.pinned(version, board.id).size);
-      } catch (e) { bytes = null; }
-    }
+    try {
+      var res = await fetch("firmware/" + version + "/" + board.id + "/kboot.kfpkg", { cache: "no-store", credentials: "omit", redirect: "error", signal: signal });
+      if (res.ok) bytes = await readUpTo(res, Release.pinned(version, board.id).size);
+    } catch (e) { bytes = null; }
     if (!bytes) return null;
     var checked = await Release.checkPinned(bytes, version, board.id);
     return { boardId: board.id, verified: true, version: version, sha256: checked.sha256, parts: await Kfpkg.readKfpkg(bytes) };

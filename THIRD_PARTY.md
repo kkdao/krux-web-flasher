@@ -44,6 +44,19 @@ addresses the chip cannot take before the port is opened; the change of
 speed is checked before anything is written, and the flasher goes back
 to 115200 baud if the change fails in any way.
 
+## noble-secp256k1
+
+`src/noble-secp256k1.js` holds `index.js` of noble-secp256k1, unchanged
+apart from its two `export` lines, wrapped by `tools/vendor_noble.py` so
+the page can load it. Only its `verify` is used.
+
+- Source: the npm package `@noble/secp256k1` 3.2.0, tarball integrity
+  `sha512-Z3ZAWOTxJ0EuTuZTi7Y69iK7GgrLHh8sgm45lVDhg/b3Nk1TpAiKhick2KkZisHuupeepSkyIydN/J459SdX1w==`
+- `index.js` SHA-256:
+  `ba5aadb469e9208f2da1c9878ab6bb93d2c894f84e6c7ebf9dbf9462741b9fb7`
+- Licence: MIT, Copyright (c) 2019 Paul Miller. The full text is at the
+  top of `src/noble-secp256k1.js`.
+
 ## Krux
 
 From <https://github.com/selfcustody/krux> at commit `659df8d3`, which
@@ -56,7 +69,7 @@ says of itself that its contents are MIT or Apache 2.0 licensed:
 - `keys/selfcustody.pem`: the Krux release public key, from
   `selfcustody.pem`. It is the same key as `SIGNER_PUBKEY` in
   `src/krux/metadata.py`, and `tools/add_release.py` refuses to run if
-  it is not.
+  it is not. `src/release.js` carries the same key, and a test checks it.
 - `firmware/`: the `kboot.kfpkg` files from official Krux releases,
   unchanged. `tools/add_release.py` copies them in only after the
   release's signature has verified.

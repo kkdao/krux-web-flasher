@@ -19,9 +19,9 @@
 
 ## How to use it
 
-You check two downloads in Sparrow: the flasher, signed by kkdao, and Krux
-itself, signed by the Krux developers. The flasher then installs straight
-from Krux's own release zip.
+You check the flasher in Sparrow, signed by kkdao. The flasher then checks
+Krux's own signature on Krux's release files and installs straight from
+them.
 
 **The flasher**
 
@@ -36,21 +36,16 @@ from Krux's own release zip.
 
 **Krux**
 
-5. From [Krux's release page](https://github.com/selfcustody/krux/releases/tag/v26.11.0)
-   download `krux-v26.11.0.zip`, `SHA256SUMS` and `SHA256SUMS.asc` into one
-   folder.
-6. Right click <https://github.com/jdlcdl.gpg>, the key of jdlcdl, the Krux
-   maintainer, choose **Save Link As** and name it `jdlcdl.asc`.
-7. In **Verify Download** drop `SHA256SUMS.asc` and choose `jdlcdl.asc` in
-   the **Public Key** row. Sparrow must say **Ready to install**.
+5. From [Krux's release page](https://github.com/selfcustody/krux/releases/latest)
+   download the krux zip, `SHA256SUMS` and `SHA256SUMS.sig`.
 
 **Install**
 
-8. Open the flasher's HTML file in **Chrome or Brave**. It needs no internet.
-9. Choose `krux-v26.11.0.zip`. The flasher uses it only if it is the exact
-   zip Krux signed.
-10. Tick the box, plug in the board, switch it on, press **Connect**, pick
-    your board and press **Install Krux**.
+6. Open the flasher's HTML file in **Chrome or Brave**. It needs no internet.
+7. Choose all three Krux files. The flasher installs only if Krux's
+   signature on them is good, checked with the same key Krux has built in.
+8. Tick the box, plug in the board, switch it on, press **Connect**, pick
+   your board and press **Install Krux**.
 
 The [website](https://kkdao.github.io/krux-web-flasher/) installs the same
 firmware files in three clicks, and checks them against the same
@@ -76,9 +71,9 @@ instead.
 
 ## What it installs
 
-- **Only the official Krux release.** The offline copy installs from
-  Krux's own zip, the exact one Krux signed; the website uses the same
-  files.
+- **Only official Krux releases.** The offline copy checks Krux's
+  signature on the files you choose, any version; the website carries the
+  latest release's files.
 - **Never touches stored seed words or settings.**
 - **The same bytes as ktool**, Krux's own install tool.
 
@@ -88,26 +83,28 @@ instead.
 - The page sends exactly what `ktool.py` v0.1.1 sends. For each of the nine
   boards, ktool was recorded against a pretend board, and the tests require
   the same bytes in the same order.
-- Krux signs `SHA256SUMS`, which lists the SHA-256 of `krux-v26.11.0.zip`.
-  `SHA256SUMS.asc` holds six developer signatures, jdlcdl's among them, and
-  `SHA256SUMS.sig` is signed with `selfcustody.pem`, the key Krux firmware
-  itself trusts. With a terminal you can check that one too, as the
-  [Krux docs](https://selfcustody.github.io/krux/getting-started/installing/from-pre-built-release/)
-  show.
-- `tools/add_release.py` checks `SHA256SUMS.sig` against
-  `keys/selfcustody.pem` and the zip against `SHA256SUMS`, and only then
-  writes the zip's SHA-256 and each board's fingerprint into
-  `src/releases.js`. The offline copy accepts a zip only if its SHA-256 is
-  that one, then reads the board's `kboot.kfpkg` from it and checks that
-  against its fingerprint too.
+- Krux signs `SHA256SUMS`, which lists the SHA-256 of the release zip, with
+  `selfcustody.pem`, the key Krux firmware itself trusts (`SHA256SUMS.sig`).
+  The offline copy checks that signature, then that `SHA256SUMS` lists the
+  zip as `krux-vX.zip` and that the zip holds that version's folder, and
+  only then reads the board's `kboot.kfpkg` from it. The version shown comes
+  from inside the signed zip, never from a file name.
+- Releases before v26.09.0 sign the zip itself, in `krux-vX.zip.sig`.
+  Choose the zip and that file instead.
+- Browsers cannot check this kind of signature (ECDSA on secp256k1) by
+  themselves, so the page carries
+  [noble-secp256k1](https://github.com/paulmillr/noble-secp256k1) 3.2.0,
+  unchanged apart from its export lines; the tests check it byte for byte.
 - The offline copy holds no firmware. The website copy carries each board's
-  `kboot.kfpkg` beside the page, checked against the same fingerprints.
+  `kboot.kfpkg` beside the page. `tools/add_release.py` copies them in only
+  after `SHA256SUMS.sig` has verified, and pins each one's fingerprint in
+  `src/releases.js`.
 - Stored seed words and settings live at flash address 0xD00000 and up. No
   Krux package writes there, and the writing code refuses any that would.
 - Before writing, the page checks that the board answers the way the chosen
   board should, and a flash chip smaller than the firmware is refused.
 - The website copy loads only files from its own folder. The offline copy
-  connects to nothing at all: it reads only the zip you choose. `tests/build.test.js` checks both on the built
+  connects to nothing at all: it reads only the files you choose. `tests/build.test.js` checks both on the built
   files.
 - Installs tested on all nine boards in Chrome, Brave, Opera, Firefox and
   Tor Browser. Tor Browser needs its security level on Standard or Safer,
@@ -154,12 +151,23 @@ python3 tools/make_bundle.py --out some-folder
 ```
 
 Layout: `src/` is the page (`k210-isp.js` the flashing protocol, `kfpkg.js`
-reads zips and `kboot.kfpkg`, `release.js` the fingerprint checks, `app.js` the
-screens), `tools/` builds and adds releases, `tests/` holds the tests, the
+reads zips and `kboot.kfpkg`, `release.js` the signature and fingerprint
+checks, `noble-secp256k1.js` the signature library, `app.js` the screens),
+`tools/` builds, adds releases and vendors the library, `tests/` holds the tests, the
 pretend board and the ktool recordings, `firmware/` the official
 `kboot.kfpkg` files, unchanged.
 
 </details>
+
+## Plan
+
+- Ship this page inside Krux's own signed release: one zip with the page
+  and all the firmware, so the Krux developers sign the flasher too.
+- Get a Krux release key built into Sparrow, as Specter-DIY's was
+  ([sparrowwallet/drongo#53](https://github.com/sparrowwallet/drongo/pull/53)),
+  so nobody needs a key file to check it.
+
+Both are up to the Krux developers.
 
 ## Licence
 

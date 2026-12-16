@@ -120,19 +120,23 @@ test("refused: a password protected zip", async () => {
 });
 
 test("refused: a packed file that unpacks to more than it says", async () => {
-  // Take a real deflated entry and shrink the size the zip claims for it.
+  // Take a real deflated entry and shrink the size the zip claims for it,
+  // in the list and in the record beside the data, so that only the limit
+  // on unpacking can catch it.
   const file = path.join(ROOT, "firmware", RELEASE, "maixpy_dock", "kboot.kfpkg");
   const bytes = new Uint8Array(fs.readFileSync(file));
   const view = new DataView(bytes.buffer);
   let patched = 0;
   for (let i = 0; i + 46 < bytes.length; i++) {
     if (view.getUint32(i, true) === 0x02014b50 && view.getUint16(i + 10, true) === 8) {
-      view.setUint32(i + 24, view.getUint32(i + 24, true) - 1, true);
+      const smaller = view.getUint32(i + 24, true) - 1, local = view.getUint32(i + 42, true);
+      view.setUint32(i + 24, smaller, true);
+      view.setUint32(local + 22, smaller, true);
       patched++;
     }
   }
   assert.ok(patched > 0);
-  await assert.rejects(readKfpkg(bytes), bad);
+  await assert.rejects(readKfpkg(bytes), /larger than it says/);
 });
 
 test("the zip reader lists names and sizes", () => {
@@ -290,4 +294,35 @@ test("refused: a file whose sizes follow its data instead of standing in its rec
   // Data descriptors. No Krux package has them, and with them a file's own
   // record cannot be compared with the zip's list.
   await assert.rejects(readKfpkg(makeKfpkg([{ ...ok, lie: { flags: 8 } }])), bad);
+});
+
+test("refused: a zip whose list of files does not end exactly at its end record", async () => {
+  const zip = Buffer.from(makeZip([{ name: "a.bin", data: Buffer.alloc(8, 1) }]));
+  assert.deepEqual(openZip(new Uint8Array(zip)).names, ["a.bin"]);
+  const endAt = zip.length - 22;
+  // Bytes in front of the zip, as a self-extracting archive has: other
+  // readers shift every offset, this one would not.
+  assert.throws(() => openZip(new Uint8Array(Buffer.concat([Buffer.alloc(16), zip]))), bad);
+  // A gap between the list and the end record.
+  assert.throws(() => openZip(new Uint8Array(Buffer.concat([zip.subarray(0, endAt), Buffer.alloc(4), zip.subarray(endAt)]))), bad);
+  // Bytes after the end record that its comment does not cover.
+  assert.throws(() => openZip(new Uint8Array(Buffer.concat([zip, Buffer.alloc(3)]))), bad);
+  // The 20 bytes before the end record read as a zip64 locator (here the
+  // end of the last name), which sends other readers to other offsets.
+  const named = (name) => new Uint8Array(makeZip([{ name, data: Buffer.alloc(8, 1) }]));
+  assert.deepEqual(openZip(named("PK\x06\x08" + "x".repeat(16))).names.length, 1);
+  assert.throws(() => openZip(named("PK\x06\x07" + "x".repeat(16))), bad);
+});
+
+test("refused: a zip that says it spans disks, or entries flagged as patch data or strong encryption", () => {
+  const zip = Buffer.from(makeZip([{ name: "a.bin", data: Buffer.alloc(8, 1) }]));
+  const endAt = zip.length - 22, dirAt = zip.readUInt32LE(endAt + 16);
+  const changed = (at, value, size = 16) => { const z = Buffer.from(zip); size === 16 ? z.writeUInt16LE(value, at) : z.writeUInt32LE(value, at); return new Uint8Array(z); };
+  for (const at of [endAt + 4, endAt + 6, dirAt + 34]) assert.throws(() => openZip(changed(at, 1)), bad, `field at ${at}`);
+  assert.throws(() => openZip(changed(endAt + 8, 2)), bad, "entries on this disk");
+  for (const bit of [0x20, 0x40, 0x2000]) {
+    assert.throws(() => openZip(changed(dirAt + 8, bit)), bad, `list flag ${bit}`);
+    assert.throws(() => openZip(changed(6, bit)), bad, `local flag ${bit}`);
+  }
+  assert.deepEqual(openZip(changed(dirAt + 8, 0x0800)).names, ["a.bin"]);
 });
